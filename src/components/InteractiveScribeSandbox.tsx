@@ -255,13 +255,13 @@ export const InteractiveScribeSandbox: React.FC<InteractiveScribeSandboxProps> =
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <span className="font-caption font-semibold text-clinical-teal">
-              Interactive Browser Sandbox &amp; Recorded Product Walkthrough
+              Interactive demo
             </span>
             <h2 id="sandbox-heading" className="font-headline-lg text-text-primary mt-1">
-              Try the Scribe Simulator, Test AI Billing Live, or Watch the Walkthrough
+              Follow a sample visit from note to claim
             </h2>
             <p className="font-body-md text-text-secondary max-w-3xl mt-1">
-              Test how AIMS turns a clinical consultation into a structured SOAP note, separates procedures performed today from future orders, and scrubs an 837P claim—right here in your browser with no login required.
+              Choose a fictional case to see a sample note and billing review. This browser demo uses prepared examples and simple rules. It does not submit claims.
             </p>
           </div>
 
@@ -323,10 +323,10 @@ export const InteractiveScribeSandbox: React.FC<InteractiveScribeSandboxProps> =
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border-subtle">
               <div>
                 <div className="font-caption font-semibold text-clinical-teal">
-                  Patientless Scribe Simulator · Master Clinical Prompt v2
+                  Scribe simulator · Fictional examples only
                 </div>
                 <h3 className="font-headline-md text-text-primary mt-0.5">
-                  Select a sample consultation or type your own clinical dictation
+                  Choose a case or edit the example
                 </h3>
               </div>
 
@@ -359,7 +359,7 @@ export const InteractiveScribeSandbox: React.FC<InteractiveScribeSandboxProps> =
                     Consultation Transcript / Dictation Input
                   </label>
                   <p className="font-caption text-text-secondary">
-                    Edit the transcript below or paste a sample de-identified visit note, then click{' '}
+                    Never enter real patient information. To see an example, select{' '}
                     <strong>Generate Draft SOAP &amp; Codes</strong>.
                   </p>
                   <textarea
@@ -393,7 +393,7 @@ export const InteractiveScribeSandbox: React.FC<InteractiveScribeSandboxProps> =
                     onClick={() => setActiveMode('billing')}
                     className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-surface-canvas hover:bg-clinical-teal-subtle border border-border-subtle text-clinical-teal font-body-sm font-semibold transition-colors cursor-pointer"
                   >
-                    <span>Send Draft to AI Billing Live →</span>
+                    <span>Review sample billing →</span>
                   </button>
                 </div>
               </div>
@@ -402,10 +402,10 @@ export const InteractiveScribeSandbox: React.FC<InteractiveScribeSandboxProps> =
               <div className="lg:col-span-7 bg-surface-canvas rounded-2xl border border-border-subtle p-5 flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border-subtle">
                   <span className="font-section-title text-text-primary">
-                    Generated Clinical Note ({activeNote.specialty})
+                    Illustrative note ({activeNote.specialty})
                   </span>
                   <span className="font-code-badge text-alert-success">
-                    Anti-Hallucination Segregation Active
+                    Sample only · Not for clinical use
                   </span>
                 </div>
 
