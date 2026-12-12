@@ -72,22 +72,12 @@ export function ReviewContact({ id }: { id: string }) {
         website,
       };
 
-      let response: Response;
-      try {
-        response = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(20000),
-        });
-      } catch {
-        response = await fetch('https://aiscribers.com/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(20000),
-        });
-      }
+      const response = await fetch('https://aiscribers.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20000),
+      });
 
       const result = await response.json();
       if (!response.ok || !result.received) {
