@@ -3,7 +3,7 @@ import type { AppTabId } from '../App';
 import { contactPhone, prefillAndScrollToContact } from './ReviewContact';
 
 type Turn={role:'visitor'|'concierge';text:string};
-const welcome:Turn={role:'concierge',text:'Hi, I’m the AIMS automated front desk assistant. What would you like to know about AIMS?'};
+const welcome:Turn={role:'concierge',text:'Hi, I’m AIMS Concierge, your virtual front desk. I can explain how AIMS works or help you reach Jasmel Acosta. What would you like to improve at your practice?'};
 export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSection:(tab:AppTabId,sectionId?:string)=>void;tuningOpen:boolean}){
  const [open,setOpen]=useState(false),[chat,setChat]=useState(false),[voice,setVoice]=useState(false),[confirm,setConfirm]=useState(false);
  const [turns,setTurns]=useState<Turn[]>([welcome]),[input,setInput]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -26,9 +26,14 @@ export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSect
  }
  function close(){end('');setOpen(false);setChat(false);setInput('');session.current='';history.current=[];setTurns([welcome])}
  function follow(){
-  const ref=session.current, last=history.current.filter(t=>t.role==='visitor').at(-1)?.text;
+  const ref=session.current;
+  const questions=history.current.filter(t=>t.role==='visitor').map(t=>t.text);
+  const selected=[...new Set([...questions.slice(0,1),...questions.slice(-3)])];
+  const message=selected.length
+   ? 'Jasmel, please follow up about these questions:\n'+selected.map(q=>'• '+(q.length>220?q.slice(0,217)+'…':q)).join('\n')+'\nConcierge reference: '+ref
+   : 'Jasmel, I’d like to discuss AIMS for my practice.';
   close();onNavigateSection('platform','section-contact');
-  if(last)window.setTimeout(()=>prefillAndScrollToContact('Please follow up about: '+last+'\nConcierge reference: '+ref),300)
+  window.setTimeout(()=>prefillAndScrollToContact(message),300)
  }
  function speak(text:string,token:number){
   stream.current?.getAudioTracks().forEach(track=>{track.enabled=false});
@@ -101,7 +106,7 @@ export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSect
    const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
    if(token!==epoch.current){mic.getTracks().forEach(t=>t.stop());return}
    stream.current=mic;mic.getAudioTracks()[0].onended=()=>{if(token===epoch.current)end('Microphone disconnected.')};
-   speak('Hi, this is the AIMS virtual front desk. How can I help?',token)
+   speak('Hi, I’m the AIMS virtual front desk. I can answer questions or help you reach Jasmel. How can I help?',token)
   }catch{if(token===epoch.current)end('Microphone unavailable. Check permission or use chat.')}
  }
  return <aside className={'fixed bottom-4 z-[9993] flex flex-col items-end gap-2 '+(tuningOpen?'right-4 sm:right-[372px]':'right-4')}>
@@ -109,16 +114,16 @@ export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSect
  <header><strong>AIMS Concierge</strong><button aria-label="Close concierge" onClick={close}>×</button></header>
  <div className="concierge-log" ref={log} role="log" aria-live="polite">
  {turns.map((t,i)=><p key={i} className={t.role}>{t.text}</p>)}
- {(!chat||confirm)&&<><small>Business inquiries only. Please leave out patient information. AIMS privately saves messages and replies for follow-up. Voice mode also saves your audio and transcripts. Service providers process conversations.</small>
+ {(!chat||confirm)&&<><small>Business inquiries only. Please leave out patient information. AIMS privately saves messages and replies for follow-up. Voice mode also saves your audio and transcripts. Service providers process conversations. For a personal reply, choose Contact Jasmel and send the form.</small>
  {confirm?<><strong>Only continue if everyone present agrees to recording.</strong><button onClick={start}>Agree and start recorded voice</button><button onClick={()=>setConfirm(false)}>Cancel</button></>:<button onClick={()=>setChat(true)}>Agree and start chat</button>}</>}
- {chat&&!confirm&&!voice&&!busy&&turns.length===1&&['How does intake work?','How do I get a quote?'].map(q=><button key={q} onClick={()=>void send(q)}>{q}</button>)}
+ {chat&&!confirm&&!voice&&!busy&&turns.length===1&&['How does intake work?','How does the scribe work?','How do I get a quote?'].map(q=><button key={q} onClick={()=>void send(q)}>{q}</button>)}
  </div>
  <small role="status">{notice}</small>
  {voice?<button style={{background:'#982f32',color:'white',padding:12}} onClick={()=>end()}>End voice</button>:!confirm&&supported&&<button disabled={busy} onClick={()=>setConfirm(true)}>Start voice</button>}
  {chat&&!confirm&&!voice&&<form onSubmit={e=>{e.preventDefault();void send(input)}}>
  <input style={{minWidth:0}} aria-label="Your website question" placeholder="Ask about AIMS…" disabled={busy} maxLength={800} value={input} onChange={e=>setInput(e.target.value)}/>
  <button disabled={busy||!input.trim()}>Send</button></form>}
- <div className="concierge-actions"><a href={'tel:'+contactPhone} onClick={()=>end('Phone calls are separate.')}>Call Jasmel</a><button onClick={follow}>Request follow-up</button></div>
+ <div className="concierge-actions"><a href={'tel:'+contactPhone} onClick={()=>end('Phone calls are separate.')}>Call Jasmel</a><button style={{background:'#255575',color:'white',borderRadius:9,padding:'8px 12px'}} onClick={follow}>Contact Jasmel</button></div>
  </section>}
  <button type="button" aria-expanded={open} onClick={()=>open?close():setOpen(true)} className="concierge-launch"><span aria-hidden="true"/>Ask AIMS Concierge</button>
  </aside>

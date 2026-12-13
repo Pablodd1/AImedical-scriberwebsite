@@ -89,6 +89,7 @@ export default async function handler(req, res) {
       if (!/already exists/i.test(error.message)) throw error;
     }
 
+    let ownerNotified = false;
     let emailConfirmationSent = false;
     if (process.env.GMAIL_APP_PASSWORD) {
       try {
@@ -108,13 +109,14 @@ export default async function handler(req, res) {
             .map(([k, v]) => k + '\n' + v)
             .join('\n\n'),
         });
+        ownerNotified = true;
         await transport
           .sendMail({
             from: user,
             to: entry.email,
             replyTo: 'jasmelacosta@gmail.com',
-            subject: `We received your AIMS walkthrough request (${body.id.slice(0, 8)})`,
-            text: `Hi ${entry.name},\n\nThank you for contacting AIMS (${entry.practice}). We have received your walkthrough request (Reference: ${body.id}).\n\nHow scheduling works: Jasmel Acosta will reply directly to this email to agree on a walkthrough time that fits your schedule.\n\nSubmitted message:\n${entry.message}\n\nWarm regards,\nJasmel Acosta\nAIMS Clinical Platform — https://aiscribers.com\n(786) 643-2099 | jasmelacosta@gmail.com`,
+            subject: `We received your AIMS inquiry (${body.id.slice(0, 8)})`,
+            text: `Hi ${entry.name},\n\nThank you for contacting AIMS (${entry.practice}). We have received your inquiry (Reference: ${body.id}).\n\nYour request has been sent to Jasmel Acosta. If you requested a walkthrough, a time still needs to be agreed.\n\nSubmitted message:\n${entry.message}\n\nWarm regards,\nJasmel Acosta\nAIMS Clinical Platform — https://aiscribers.com\n(786) 643-2099 | jasmelacosta@gmail.com`,
           })
           .then(() => {
             emailConfirmationSent = true;
@@ -129,6 +131,7 @@ export default async function handler(req, res) {
       reference: body.id,
       received: true,
       receivedAt,
+      ownerNotified,
       emailConfirmationSent,
     });
   } catch (error) {

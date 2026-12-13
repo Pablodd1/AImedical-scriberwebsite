@@ -33,7 +33,9 @@ export function ReviewContact({ id }: { id: string }) {
   useEffect(() => {
     function onPrefill(e: Event) {
       const detail = (e as CustomEvent<string>).detail;
-      if (detail) {
+      if (detail && !locked.current) {
+        requestId.current = crypto.randomUUID();
+        setReceipt(null);
         setState('idle');
         setInquiryText(detail);
       }
@@ -95,7 +97,7 @@ export function ReviewContact({ id }: { id: string }) {
       setMessage(
         `Your request has been received and saved (Reference ${
           result.reference || requestId.current
-        }). Jasmel Acosta will follow up at ${email} to agree on a time for your walkthrough.`
+        }). ${result.ownerNotified ? 'Jasmel has been notified. You can arrange a time directly with him.' : 'Email delivery to Jasmel is unconfirmed. Please call (786) 643-2099 for immediate help.'}`
       );
       setState('received');
     } catch (error) {
@@ -116,13 +118,13 @@ export function ReviewContact({ id }: { id: string }) {
         <div className="flex flex-col justify-between gap-4">
           <div>
             <span className="font-caption font-semibold text-clinical-teal">
-              Walkthrough &amp; Dedicated Sandbox Request
+              Demos, pricing and partnerships
             </span>
             <h2 className="font-headline-sm mt-1">
-              Request a walkthrough — we&rsquo;ll agree on a time
+              Talk with Jasmel Acosta
             </h2>
             <p className="my-3 text-text-secondary">
-              Tell Jasmel Acosta about your practice and the workflow you would like to see. We do not use an automated calendar link on this site—after you send your request, we&rsquo;ll reply directly by email or phone to agree on a walkthrough time and provision your clinic sandbox.
+              Review your message and send it to Jasmel. For a callback, include your phone number and preferred time. You can also request a walkthrough or a quote.
             </p>
             <div className="grid gap-2.5 text-clinical-teal underline font-medium">
               <a href={'tel:' + contactPhone}>(786) 643-2099</a>
@@ -155,7 +157,7 @@ export function ReviewContact({ id }: { id: string }) {
             className="space-y-4 self-center rounded-2xl border border-alert-success/40 bg-alert-success-subtle p-6 text-text-primary"
           >
             <div className="inline-flex items-center gap-2 rounded-full bg-clinical-teal px-3 py-1 text-xs font-semibold text-on-primary">
-              <span>✓ Request Received &amp; Confirmed</span>
+              <span>✓ Request saved</span>
             </div>
             <h3 className="font-headline-sm">Thank you, {receipt.name}.</h3>
             <p className="font-body-sm text-text-secondary">{message}</p>
@@ -256,7 +258,7 @@ export function ReviewContact({ id }: { id: string }) {
               </select>
             </label>
             <label>
-              What would you like to see?
+              Your message to Jasmel
               <textarea
                 name="message"
                 maxLength={1200}
@@ -276,7 +278,7 @@ export function ReviewContact({ id }: { id: string }) {
               disabled={state === 'sending'}
               className="rounded-xl bg-clinical-teal text-on-primary px-4 py-3 font-semibold disabled:opacity-60 cursor-pointer"
             >
-              {state === 'sending' ? 'Sending request…' : 'Send request (we’ll agree on a time)'}
+              {state === 'sending' ? 'Sending request…' : 'Send to Jasmel'}
             </button>
             {state === 'error' && (
               <p role="alert" className="text-sm text-alert-critical">

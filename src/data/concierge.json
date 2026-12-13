@@ -1,13 +1,33 @@
 [
   {
+    "topic": "specialties",
+    "terms": "specialty,specialties,chiropract,primary care,pain management,orthop,behavioral,integrative,functional med,neuro",
+    "reply": "The site shows examples for chiropractic and physical medicine, primary care and internal medicine, pain management and orthopedics, integrative and functional medicine, behavioral health and neurology, and multispecialty groups. Jasmel can tailor a walkthrough to your specialty."
+  },
+  {
+    "topic": "review",
+    "terms": "double check,missing,clinical review,audit,flags",
+    "reply": "The preview shows a check for missing clinical details and a separate review of billing documentation before sign-off. Clinicians review and correct the draft."
+  },
+  {
+    "topic": "preview",
+    "terms": "sandbox,simulator,try it,trial",
+    "reply": "Try Scribe Simulator uses sample information. For a practice walkthrough or dedicated sandbox request, choose Contact Jasmel and submit the form. Access and timing are arranged separately."
+  },
+  {
+    "topic": "practice",
+    "terms": "ehr system,medical record,patient flow,what is an ehr",
+    "reply": "AIMS is a standalone electronic health record workspace. The site follows a visit from intake and scheduling through chart review, a draft note, clinician sign-off and billing review."
+  },
+  {
     "topic": "overview",
     "terms": "overview,what is aims,what do you do,features,platform,what does,product,capable,offer",
-    "reply": "AIMS helps practices gather a patient\u2019s story before the visit, prepare a draft note during the conversation, and review documentation before billing. Which part would you like to explore?"
+    "reply": "AIMS helps practices gather a patient’s story before the visit, prepare a draft note during the conversation, and review documentation before billing. Which part would you like to explore?"
   },
   {
     "topic": "pricing",
     "terms": "price,pricing,cost,quote,plans",
-    "reply": "Pricing is provided after a discussion of your practice\u2019s needs. Use Request follow-up to send your practice details and ask for a quote."
+    "reply": "The site shows Solo Practice Edition, Multi-Provider Clinic Suite and Multi-Site Group Edition. Pricing depends on the practice. Choose Contact Jasmel to request a quote."
   },
   {
     "topic": "intake",
@@ -22,12 +42,12 @@
   {
     "topic": "billing",
     "terms": "billing,coding,icd,cpt,claims,payments,invoices",
-    "reply": "The billing example shows how staff review suggested diagnosis and procedure codes alongside the draft paperwork. Your clinician or biller makes the final coding decision."
+    "reply": "The billing preview shows staff checking suggested ICD-10 and CPT codes against visit documentation, reviewing a superbill and preparing a claim for Office Ally. The clinician or biller makes the final coding decision. Ask Jasmel to confirm setup for your practice."
   },
   {
     "topic": "desk",
     "terms": "front desk,schedule,calendar,reminders,appointments,staff",
-    "reply": "The patient flow shows intake, scheduling, reminders, and chart review. If you want to arrange a product walkthrough, choose Request follow-up and tell us about your practice."
+    "reply": "The patient flow shows intake, scheduling, reminders, and chart review. If you want to arrange a product walkthrough, choose Contact Jasmel and tell us about your practice."
   },
   {
     "topic": "followup",
@@ -37,12 +57,12 @@
   {
     "topic": "contact",
     "terms": "demo,email,contact,phone,call,book,instagram,human",
-    "reply": "For a demo or callback, choose Request follow-up and submit the form. You can also call or text Jasmel at (786) 643-2099 or email jasmelacosta@gmail.com."
+    "reply": "Choose Contact Jasmel to review and send a request to Jasmel Acosta, or Call Jasmel to dial (786) 643-2099 directly. You can also email jasmelacosta@gmail.com or find @aiscribers on Instagram."
   },
   {
     "topic": "privacy",
     "terms": "privacy,security,hipaa,baa,certified,patient data",
-    "reply": "Please use sample information here. For your practice\u2019s privacy requirements, access controls, or agreement terms, Jasmel can walk through the details with you."
+    "reply": "Please use sample information here. For your practice’s privacy requirements, access controls, or agreement terms, Jasmel can walk through the details with you."
   },
   {
     "topic": "integrations",
@@ -57,6 +77,6 @@
   {
     "topic": "unknown",
     "terms": "",
-    "reply": "I can help with AIMS intake, scribing, chart review, billing, or a walkthrough. For a question the website doesn\u2019t cover, choose Request follow-up."
+    "reply": "I can help with AIMS intake, scribing, chart review, billing, or a walkthrough. For a question the website doesn’t cover, choose Contact Jasmel."
   }
 ]
