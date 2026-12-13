@@ -662,8 +662,8 @@ export const SecurityAndBillingScreen: React.FC<SecurityAndBillingScreenProps> =
               },
               {
                 tier: 'Multi-Site Group Edition',
-                badge: 'Multi-Location + 24/7 AI',
-                desc: 'Includes multi-location EHR governance, 24/7 AI Virtual Receptionist, morning executive provider briefings, and dedicated Office Ally migration engineering.',
+                badge: 'Multi-Location Practices',
+                desc: 'Ask Jasmel about coordinating scheduling, chart review and billing across locations, and what setup your group would need.',
                 sandboxMode: 'video' as SandboxMode,
                 requestLabel: 'Request Group Walkthrough (Agree on a Time)',
               },

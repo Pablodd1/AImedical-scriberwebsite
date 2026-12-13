@@ -97,7 +97,7 @@ export function ReviewContact({ id }: { id: string }) {
       setMessage(
         `Your request has been received and saved (Reference ${
           result.reference || requestId.current
-        }). ${result.ownerNotified ? 'Jasmel has been notified. You can arrange a time directly with him.' : 'Email delivery to Jasmel is unconfirmed. Please call (786) 643-2099 for immediate help.'}`
+        }). ${result.ownerNotified ? 'Jasmel has been notified. You can arrange a time directly with him.' : 'Email delivery to Jasmel is unconfirmed. Please call or text (786) 643-2099 and mention your reference.'}`
       );
       setState('received');
     } catch (error) {
@@ -121,14 +121,15 @@ export function ReviewContact({ id }: { id: string }) {
               Demos, pricing and partnerships
             </span>
             <h2 className="font-headline-sm mt-1">
-              Talk with Jasmel Acosta
+              Contact Us
             </h2>
             <p className="my-3 text-text-secondary">
-              Review your message and send it to Jasmel. For a callback, include your phone number and preferred time. You can also request a walkthrough or a quote.
+              Reach Jasmel Acosta directly or send the online form for a demo, quote or callback. For a callback, include your phone number and preferred time.
             </p>
             <div className="grid gap-2.5 text-clinical-teal underline font-medium">
-              <a href={'tel:' + contactPhone}>(786) 643-2099</a>
-              <a href={'mailto:' + contactEmail}>{contactEmail}</a>
+              <a href={'tel:' + contactPhone}>Call (786) 643-2099</a>
+              <a href={'sms:' + contactPhone}>Text (786) 643-2099</a>
+              <a className="break-all" href={'mailto:' + contactEmail}>Email {contactEmail}</a>
               <a href="https://www.instagram.com/aiscribers/" target="_blank" rel="noreferrer">
                 Instagram @aiscribers
               </a>
@@ -196,7 +197,7 @@ export function ReviewContact({ id }: { id: string }) {
           <form
             onSubmit={submit}
             className="aims-inquiry grid gap-3"
-            aria-label="AIMS walkthrough inquiry"
+            aria-label="Contact Jasmel online"
           >
             <label>
               Your name

@@ -82,7 +82,7 @@ const SPECIALTY_PROFILES: SpecialtyProfile[] = [
     id: 'multi-site',
     name: 'Multi-Specialty Groups',
     intakeFocus:
-      'Shared longitudinal patient registry across providers and locations with 24/7 AI receptionist triage and automated reminders.',
+      'Review patient history across providers and coordinate appointment reminders.',
     scribeAndSoap:
       'Specialty-specific SOAP templates per provider, clinical review for complex co-managed cases, and morning provider briefings.',
     codingExample: 'ICD-10 & CPT Rules · Multi-Provider QA',

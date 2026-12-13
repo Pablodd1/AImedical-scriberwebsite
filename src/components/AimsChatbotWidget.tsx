@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AppTabId } from '../App';
-import { contactPhone, prefillAndScrollToContact } from './ReviewContact';
+import { contactEmail, contactPhone, prefillAndScrollToContact } from './ReviewContact';
 
 type Turn={role:'visitor'|'concierge';text:string};
 const welcome:Turn={role:'concierge',text:'Hi, I’m AIMS Concierge, your virtual front desk. I can explain how AIMS works or help you reach Jasmel Acosta. What would you like to improve at your practice?'};
@@ -114,7 +114,7 @@ export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSect
  <header><strong>AIMS Concierge</strong><button aria-label="Close concierge" onClick={close}>×</button></header>
  <div className="concierge-log" ref={log} role="log" aria-live="polite">
  {turns.map((t,i)=><p key={i} className={t.role}>{t.text}</p>)}
- {(!chat||confirm)&&<><small>Business inquiries only. Please leave out patient information. AIMS privately saves messages and replies for follow-up. Voice mode also saves your audio and transcripts. Service providers process conversations. For a personal reply, choose Contact Jasmel and send the form.</small>
+ {(!chat||confirm)&&<><small>Business inquiries only. Please leave out patient information. AIMS privately saves messages and replies for follow-up. Voice mode also saves your audio and transcripts. Service providers process conversations. Call, text or email Jasmel directly, or choose Contact Us to send a request online.</small>
  {confirm?<><strong>Only continue if everyone present agrees to recording.</strong><button onClick={start}>Agree and start recorded voice</button><button onClick={()=>setConfirm(false)}>Cancel</button></>:<button onClick={()=>setChat(true)}>Agree and start chat</button>}</>}
  {chat&&!confirm&&!voice&&!busy&&turns.length===1&&['How does intake work?','How does the scribe work?','How do I get a quote?'].map(q=><button key={q} onClick={()=>void send(q)}>{q}</button>)}
  </div>
@@ -123,7 +123,12 @@ export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSect
  {chat&&!confirm&&!voice&&<form onSubmit={e=>{e.preventDefault();void send(input)}}>
  <input style={{minWidth:0}} aria-label="Your website question" placeholder="Ask about AIMS…" disabled={busy} maxLength={800} value={input} onChange={e=>setInput(e.target.value)}/>
  <button disabled={busy||!input.trim()}>Send</button></form>}
- <div className="concierge-actions"><a href={'tel:'+contactPhone} onClick={()=>end('Phone calls are separate.')}>Call Jasmel</a><button style={{background:'#255575',color:'white',borderRadius:9,padding:'8px 12px'}} onClick={follow}>Contact Jasmel</button></div>
+ <div className="concierge-actions" style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',textAlign:'center',borderTop:'1px solid #88909955'}}>
+ <a href={'tel:'+contactPhone} onClick={()=>end('Use your phone to call Jasmel.')}>Call Jasmel</a>
+ <a href={'sms:'+contactPhone} onClick={()=>end('Send from your messaging app or text (786) 643-2099.')}>Text Jasmel</a>
+ <a href={'mailto:'+contactEmail} onClick={()=>end('Send from your email app or email '+contactEmail+'.')}>Email Jasmel</a>
+ <button style={{background:'#255575',color:'white',borderRadius:9,padding:'8px 10px'}} onClick={follow}>Contact Us</button>
+ </div>
  </section>}
  <button type="button" aria-expanded={open} onClick={()=>open?close():setOpen(true)} className="concierge-launch"><span aria-hidden="true"/>Ask AIMS Concierge</button>
  </aside>

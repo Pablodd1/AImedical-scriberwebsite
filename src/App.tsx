@@ -273,7 +273,7 @@ export default function App() {
                 onClick={handleOpenContactHub}
                 className="relative py-1 font-body-md text-on-surface-variant hover:text-clinical-teal transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Contact
+                Contact Us
               </button>
             </nav>
 
@@ -336,7 +336,7 @@ export default function App() {
                   onClick={handleOpenContactHub}
                   className="px-2.5 py-1 rounded-lg text-xs font-semibold text-text-secondary hover:text-clinical-teal whitespace-nowrap cursor-pointer"
                 >
-                  Contact
+                  Contact Us
                 </button>
               </div>
               {!siteReview && (<button
@@ -522,7 +522,7 @@ export default function App() {
                       onClick={() => handleNavigateSection('security-hipaa', 'section-automation')}
                       className="hover:text-text-primary transition-colors cursor-pointer"
                     >
-                      Automation &amp; 24/7 Reception
+                      Clinic Automation
                     </button>
                   </li>
                   <li>
@@ -557,7 +557,7 @@ export default function App() {
                       onClick={handleOpenContactHub}
                       className="hover:text-clinical-teal font-medium transition-colors cursor-pointer"
                     >
-                      Contact Hub &amp; Onboarding
+                      Contact Us
                     </button>
                   </li>
                   <li>

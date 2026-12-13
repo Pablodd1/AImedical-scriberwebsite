@@ -1,5 +1,10 @@
 [
   {
+    "topic": "contact",
+    "terms": "demo,email,e-mail,contact,phone,call,book,instagram,human,text jasmel,text you,text him,sms,reach you,reach jasmel,contact us",
+    "reply": "Call or text Jasmel Acosta at (786) 643-2099, email jasmelacosta@gmail.com, or choose Contact Us and submit the online form. Our Instagram is @aiscribers."
+  },
+  {
     "topic": "specialties",
     "terms": "specialty,specialties,chiropract,primary care,pain management,orthop,behavioral,integrative,functional med,neuro",
     "reply": "The site shows examples for chiropractic and physical medicine, primary care and internal medicine, pain management and orthopedics, integrative and functional medicine, behavioral health and neurology, and multispecialty groups. Jasmel can tailor a walkthrough to your specialty."
@@ -12,7 +17,7 @@
   {
     "topic": "preview",
     "terms": "sandbox,simulator,try it,trial",
-    "reply": "Try Scribe Simulator uses sample information. For a practice walkthrough or dedicated sandbox request, choose Contact Jasmel and submit the form. Access and timing are arranged separately."
+    "reply": "Try Scribe Simulator uses sample information. For a practice walkthrough or dedicated sandbox request, choose Contact Us and submit the form. Access and timing are arranged separately."
   },
   {
     "topic": "practice",
@@ -27,7 +32,7 @@
   {
     "topic": "pricing",
     "terms": "price,pricing,cost,quote,plans",
-    "reply": "The site shows Solo Practice Edition, Multi-Provider Clinic Suite and Multi-Site Group Edition. Pricing depends on the practice. Choose Contact Jasmel to request a quote."
+    "reply": "The site shows Solo Practice Edition, Multi-Provider Clinic Suite and Multi-Site Group Edition. Pricing depends on the practice. Choose Contact Us to request a quote."
   },
   {
     "topic": "intake",
@@ -47,17 +52,12 @@
   {
     "topic": "desk",
     "terms": "front desk,schedule,calendar,reminders,appointments,staff",
-    "reply": "The patient flow shows intake, scheduling, reminders, and chart review. If you want to arrange a product walkthrough, choose Contact Jasmel and tell us about your practice."
+    "reply": "The patient flow shows intake, scheduling, reminders, and chart review. If you want to arrange a product walkthrough, choose Contact Us and tell us about your practice."
   },
   {
     "topic": "followup",
     "terms": "follow-up,follow up,chart,previous,referrals,instructions",
     "reply": "The visit examples bring earlier notes into view so the clinician can review changes, prepare follow-up instructions, and decide what the patient needs next."
-  },
-  {
-    "topic": "contact",
-    "terms": "demo,email,contact,phone,call,book,instagram,human",
-    "reply": "Choose Contact Jasmel to review and send a request to Jasmel Acosta, or Call Jasmel to dial (786) 643-2099 directly. You can also email jasmelacosta@gmail.com or find @aiscribers on Instagram."
   },
   {
     "topic": "privacy",
@@ -77,6 +77,6 @@
   {
     "topic": "unknown",
     "terms": "",
-    "reply": "I can help with AIMS intake, scribing, chart review, billing, or a walkthrough. For a question the website doesn’t cover, choose Contact Jasmel."
+    "reply": "I can help with AIMS intake, scribing, chart review, billing, or a walkthrough. For a question the website doesn’t cover, choose Contact Us."
   }
 ]
