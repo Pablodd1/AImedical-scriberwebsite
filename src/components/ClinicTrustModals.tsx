@@ -289,7 +289,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   <h3 className="font-headline-sm text-text-primary">Website privacy</h3>
                   <p>aiscribers.com collects the name, business contact details, organization, and message you submit when requesting a walkthrough. AIMS uses that information to respond to your inquiry.</p>
                   <p>Inquiries are stored privately on our hosting service. A notification may be sent to the AIMS team when email delivery is configured. Contact jasmelacosta@gmail.com to request access to or deletion of your inquiry.</p>
-                  <p>The Concierge processes your website questions to select a relevant answer. Browser voice features may use your browser’s speech service. Please use sample information and keep patient records out of both chat and the contact form.</p>
+                  <p>With your consent, AIMS privately saves business chat messages, submitted voice recordings, transcripts and assistant replies for inquiry review and follow-up. Service providers process questions and audio to generate responses. Spoken replies use your browser’s speech service. End voice to stop the microphone. Calls placed with your phone are separate. Do not share patient information. Contact Jasmel about access or deletion.</p>
                   <p>This policy covers the marketing website. Clinical workspace data handling and agreements are reviewed separately with each practice.</p>
                 </>
               )}

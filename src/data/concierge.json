@@ -7,7 +7,7 @@
   {
     "topic": "pricing",
     "terms": "price,pricing,cost,quote,plans",
-    "reply": "Pricing is provided after a discussion of your practice\u2019s needs. Use Request a walkthrough to send your practice details and ask for a quote."
+    "reply": "Pricing is provided after a discussion of your practice\u2019s needs. Use Request follow-up to send your practice details and ask for a quote."
   },
   {
     "topic": "intake",
@@ -27,7 +27,7 @@
   {
     "topic": "desk",
     "terms": "front desk,schedule,calendar,reminders,appointments,staff",
-    "reply": "The patient flow shows intake, scheduling, reminders, and chart review. If you want to arrange a product walkthrough, choose Contact Jasmel and tell us about your practice."
+    "reply": "The patient flow shows intake, scheduling, reminders, and chart review. If you want to arrange a product walkthrough, choose Request follow-up and tell us about your practice."
   },
   {
     "topic": "followup",
@@ -37,7 +37,7 @@
   {
     "topic": "contact",
     "terms": "demo,email,contact,phone,call,book,instagram,human",
-    "reply": "Email Jasmel at jasmelacosta@gmail.com or call or text (786) 643-2099. Choose Contact Jasmel to prepare a walkthrough request, or find @aiscribers on Instagram."
+    "reply": "For a demo or callback, choose Request follow-up and submit the form. You can also call or text Jasmel at (786) 643-2099 or email jasmelacosta@gmail.com."
   },
   {
     "topic": "privacy",
@@ -52,11 +52,11 @@
   {
     "topic": "voice",
     "terms": "microphone,voice chat,speak to you,voice mode",
-    "reply": "Choose Speak to ask a website question by voice in a supported browser. You can also type here or use Call front desk to dial Jasmel directly."
+    "reply": "Choose Start voice and agree to recording. I will listen and respond between pauses. End voice stops the microphone. Call Jasmel opens your phone dialer separately."
   },
   {
     "topic": "unknown",
     "terms": "",
-    "reply": "I can help with AIMS intake, scribing, chart review, billing, or a walkthrough. For a question the website doesn\u2019t cover, choose Contact Jasmel."
+    "reply": "I can help with AIMS intake, scribing, chart review, billing, or a walkthrough. For a question the website doesn\u2019t cover, choose Request follow-up."
   }
 ]

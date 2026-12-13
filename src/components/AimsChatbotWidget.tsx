@@ -1,157 +1,125 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AppTabId } from '../App';
-import topics from '../data/concierge.json';
-import { previewAnswer } from '../data/previewAnswers';
-import { contactPhone } from './ReviewContact';
+import { contactPhone, prefillAndScrollToContact } from './ReviewContact';
 
-type Turn = {role: 'visitor' | 'concierge'; text: string};
-const welcome: Turn = {role:'concierge',text:'Welcome to AIMS. Ask about a visit, explore the scribe, or reach Jasmel. Please leave patient information out of this chat.'};
-
-export function AimsChatbotWidget({onNavigateSection,tuningOpen}: {onNavigateSection:(tab:AppTabId,sectionId?:string)=>void; tuningOpen:boolean}) {
-  const [open,setOpen] = useState(false);
-  const [turns,setTurns] = useState<Turn[]>([welcome]);
-  const [input,setInput] = useState('');
-  const [busy,setBusy] = useState(false);
-  const [listening,setListening] = useState(false);
-  const [notice,setNotice] = useState('');
-  const recorder = useRef<MediaRecorder | null>(null);
-  const stream = useRef<MediaStream | null>(null);
-  const voiceTimer = useRef<number>(0);
-  const voiceSession = useRef(0);
-  const request = useRef<AbortController | null>(null);
-  const log = useRef<HTMLDivElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const launcher = useRef<HTMLButtonElement>(null);
-  const voiceSupported = typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
-  useEffect(()=>{if(open)field.current?.focus();},[open]);
-  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[turns,busy]);
-  useEffect(()=>()=>{request.current?.abort();stopVoice();window.speechSynthesis?.cancel();},[]);
-  function stopVoice() {
-    voiceSession.current++;
-    window.clearTimeout(voiceTimer.current);
-    if (recorder.current) {
-      recorder.current.onstop = null;
-      if (recorder.current.state !== 'inactive') recorder.current.stop();
+type Turn={role:'visitor'|'concierge';text:string};
+const welcome:Turn={role:'concierge',text:'Hi, I’m the AIMS automated front desk assistant. What would you like to know about AIMS?'};
+export function AimsChatbotWidget({onNavigateSection,tuningOpen}:{onNavigateSection:(tab:AppTabId,sectionId?:string)=>void;tuningOpen:boolean}){
+ const [open,setOpen]=useState(false),[chat,setChat]=useState(false),[voice,setVoice]=useState(false),[confirm,setConfirm]=useState(false);
+ const [turns,setTurns]=useState<Turn[]>([welcome]),[input,setInput]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
+ const history=useRef<Turn[]>([]),session=useRef(''),epoch=useRef(0),call=useRef(false),log=useRef<HTMLDivElement>(null);
+ const stream=useRef<MediaStream|null>(null),ctx=useRef<AudioContext|null>(null),rec=useRef<MediaRecorder|null>(null),timer=useRef(0),pending=useRef<AbortController|null>(null);
+ const supported=!!navigator.mediaDevices?.getUserMedia&&typeof MediaRecorder!=='undefined'&&!!window.speechSynthesis&&!!window.AudioContext;
+ useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight},[turns,busy,confirm,chat]);
+ useEffect(()=>{
+  function hidden(){if(document.hidden&&call.current)end('Voice ended when you left the page.')}
+  document.addEventListener('visibilitychange',hidden);
+  return ()=>{document.removeEventListener('visibilitychange',hidden);end('')};
+ },[]);
+ function end(message='Microphone off.'){
+  epoch.current++;call.current=false;clearInterval(timer.current);
+  pending.current?.abort();pending.current=null;
+  if(rec.current){rec.current.onstop=null;if(rec.current.state==='recording')rec.current.stop();rec.current=null}
+  stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;
+  void ctx.current?.close().catch(()=>{});ctx.current=null;
+  window.speechSynthesis?.cancel();setVoice(false);setBusy(false);setConfirm(false);setNotice(message)
+ }
+ function close(){end('');setOpen(false);setChat(false);setInput('');session.current='';history.current=[];setTurns([welcome])}
+ function follow(){
+  const ref=session.current, last=history.current.filter(t=>t.role==='visitor').at(-1)?.text;
+  close();onNavigateSection('platform','section-contact');
+  if(last)window.setTimeout(()=>prefillAndScrollToContact('Please follow up about: '+last+'\nConcierge reference: '+ref),300)
+ }
+ function speak(text:string,token:number){
+  stream.current?.getAudioTracks().forEach(track=>{track.enabled=false});
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang=/[¿¡]|\b(puede|para|una|consulta|cita|precio|información)\b/i.test(text)?'es-US':/\b(mwen|oswa|randevou|pasyan|kijan)\b/i.test(text)?'ht-HT':'en-US';
+  const natural=speechSynthesis.getVoices().find(v=>v.lang===utter.lang&&/natural|premium|samantha|google/i.test(v.name));
+  if(natural)utter.voice=natural;
+  setNotice('Speaking · microphone paused');
+  utter.onend=()=>{if(epoch.current===token&&call.current)listen(token)};
+  utter.onerror=()=>{if(epoch.current===token)end('Audio playback unavailable. Continue by text.')};
+  speechSynthesis.speak(utter)
+ }
+ async function send(question:string,blob?:Blob){
+  if(pending.current||(!question.trim()&&!blob))return;
+  const token=epoch.current,controller=new AbortController();pending.current=controller;
+  const timeout=setTimeout(()=>controller.abort(),32000);
+  setBusy(true);setNotice(blob?'Processing your recording…':'Saving your question…');
+  try{
+   let payload:Record<string,string>={question:question.trim()};
+   if(blob){
+    if(blob.size>1100000)throw Error('Recording too large. Please try a shorter question.');
+    const audio=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(Error('Recording unavailable.'));reader.readAsDataURL(blob)});
+    payload={audio,mimeType:blob.type.split(';')[0]};
+   }
+   if(!session.current)session.current=crypto.randomUUID();
+   const r=await fetch('https://aiscribers.com/api/concierge',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,
+    body:JSON.stringify({...payload,session:session.current,consent:blob?'voice-v1':'chat-v1',history:history.current.slice(-8).map(t=>t.text)})});
+   const result=await r.json();
+   if(token!==epoch.current)return;
+   if(!r.ok||!result.saved||!result.reply)throw Error(result.error||'Could not confirm saving. Please try again.');
+   history.current.push({role:'visitor',text:result.text},{role:'concierge',text:result.reply});
+   setTurns([welcome,...history.current]);if(!blob)setInput('');setNotice('Saved · Ref '+session.current.slice(0,8));
+   if(blob&&call.current)speak(result.reply,token)
+  }catch(e){if(token===epoch.current)end(e instanceof Error&&e.name==='Error'?e.message:'Could not confirm saving. Please retry or call Jasmel.')}
+  finally{clearTimeout(timeout);if(pending.current===controller){pending.current=null;setBusy(false)}}
+ }
+ function listen(token:number){
+  if(!stream.current||!ctx.current||!call.current)return;
+  try{
+   const mic=stream.current,context=ctx.current;
+   mic.getAudioTracks().forEach(track=>{track.enabled=true});
+   const source=context.createMediaStreamSource(mic),analyser=context.createAnalyser();source.connect(analyser);
+   const samples=new Uint8Array(analyser.fftSize);
+   const mimeType=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(m=>MediaRecorder.isTypeSupported(m));
+   const recorder=new MediaRecorder(mic,{...(mimeType?{mimeType}:{}),audioBitsPerSecond:32000});
+   rec.current=recorder;const chunks:Blob[]=[];let heard=0;
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   recorder.onerror=()=>{if(token===epoch.current)end('Microphone interrupted. Please try again.')};
+   recorder.onstop=()=>{source.disconnect();if(token!==epoch.current)return;
+    mic.getAudioTracks().forEach(track=>{track.enabled=false});
+    if(!heard||!chunks.length)return end('No speech detected. Start voice to try again.');
+    void send('',new Blob(chunks,{type:recorder.mimeType}))
+   };
+   recorder.start();setNotice('Recording · pause to send, up to 25 seconds per turn.');
+   const start=Date.now();
+   timer.current=window.setInterval(()=>{
+    analyser.getByteTimeDomainData(samples);const now=Date.now();
+    if(samples.some(n=>Math.abs(n-128)>6))heard=now;
+    if((heard&&now-heard>1250)||now-start>(heard?25000:12000)){
+     clearInterval(timer.current);if(recorder.state==='recording')recorder.stop()
     }
-    stream.current?.getTracks().forEach(track => track.stop());
-    recorder.current = null;
-    stream.current = null;
-    setListening(false);
-  }
-  function close() {
-    request.current?.abort();
-    stopVoice();
-    window.speechSynthesis?.cancel();
-    setBusy(false);
-    setOpen(false);
-    launcher.current?.focus();
-  }
-  async function send(text:string,spoken=false) {
-    const question=text.trim().slice(0,800);
-    if(!question || request.current)return;
-    const history:Turn[]=[...turns,{role:'visitor',text:question}];
-    setTurns(history);setInput('');setNotice('');setBusy(true);
-    const controller=new AbortController();
-    request.current=controller;
-    let answer=previewAnswer(question);
-    const asksProductAndPrice = /what (does|is|can)|features|capable|offer/i.test(question) && /price|pricing|cost|quote|how much/i.test(question);
-    const timer=window.setTimeout(()=>controller.abort('timeout'),8000);
-    try {
-      const response=await fetch('https://aiscribers.com/api/concierge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({turns:history.slice(-5).map(t=>t.text)}),signal:controller.signal});
-      if(response.ok){const data=await response.json();if(!asksProductAndPrice)answer=data.topic==='contact' && /what (does|is|can)|features|pricing|cost/i.test(question) ? answer : topics.find(t=>t.topic===data.topic)??answer;}
-    } catch { /* The same published answers are available offline. */ }
-    finally {clearTimeout(timer);request.current=null;setBusy(false);}
-    if(controller.signal.aborted && controller.signal.reason!=='timeout')return;
-    setTurns([...history,{role:'concierge',text:answer.reply}]);
-    if(spoken)readAloud(answer.reply);
-  }
-  function readAloud(text: string) {
-    if (!window.speechSynthesis) {setNotice('Spoken replies are unavailable in this browser.');return;}
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => v.lang === 'en-US' && /natural|premium|samantha|google/i.test(v.name))
-      ?? voices.find(v => v.lang === 'en-US');
-    if (voice) utterance.voice = voice;
-    utterance.onerror = () => setNotice('Audio playback was unavailable. Your reply is displayed above.');
-    window.speechSynthesis.speak(utterance);
-  }
-  async function speak() {
-    if (listening) {recorder.current?.stop();return;}
-    if (!voiceSupported) return;
-    const session = ++voiceSession.current;
-    setBusy(true);
-    setNotice('Allow microphone access to ask a question.');
-    try {
-      const microphone = await navigator.mediaDevices.getUserMedia({audio:true});
-      if (session !== voiceSession.current) {microphone.getTracks().forEach(track=>track.stop());return;}
-      stream.current = microphone;
-      const type = ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus'].find(value=>MediaRecorder.isTypeSupported(value));
-      const recording = new MediaRecorder(microphone, type ? {mimeType:type,audioBitsPerSecond:32000} : undefined);
-      recorder.current = recording;
-      const chunks: BlobPart[] = [];
-      recording.ondataavailable = event => {if(event.data.size)chunks.push(event.data);};
-      recording.onstop = async () => {
-        window.clearTimeout(voiceTimer.current);
-        microphone.getTracks().forEach(track=>track.stop());
-        stream.current = null;
-        recorder.current = null;
-        setListening(false);
-        if (session !== voiceSession.current) return;
-        setBusy(true);setNotice('Transcribing your question…');
-        const controller = new AbortController();
-        request.current = controller;
-        const timeout = window.setTimeout(()=>controller.abort('timeout'),20000);
-        try {
-          const blob = new Blob(chunks,{type:recording.mimeType});
-          if (blob.size > 1000000) throw new Error('Please keep your question brief and try again.');
-          const data = await new Promise<string>((resolve,reject)=>{
-            const reader = new FileReader();
-            reader.onload=()=>resolve(String(reader.result).split(',')[1]);
-            reader.onerror=()=>reject(new Error('Could not read the recording.'));
-            reader.readAsDataURL(blob);
-          });
-          const response = await fetch('https://aiscribers.com/api/voice', {
-            method:'POST', headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({audio:data,mimeType:recording.mimeType.split(';')[0]}),
-            signal:controller.signal,
-          });
-          const result = await response.json();
-          if (!response.ok) throw new Error(result.error);
-          request.current = null;
-          if (session === voiceSession.current) await send(result.text,true);
-        } catch(error) {
-          if (controller.signal.reason==='timeout')setNotice('Transcription took too long. Please try again or type your question.');
-          else if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : 'Voice is unavailable. Please type your question.');
-        } finally {window.clearTimeout(timeout);if(request.current===controller)request.current=null;setBusy(false);}
-      };
-      recording.onerror = () => {stopVoice();setNotice('Microphone recording stopped. Please type your question or try again.');};
-      window.speechSynthesis?.cancel();
-      recording.start();
-      setBusy(false);
-      setListening(true);setNotice('Recording. Tap Stop when finished. Recording stops after 12 seconds.');
-      voiceTimer.current = window.setTimeout(()=>{if(recording.state==='recording')recording.stop();},12000);
-    } catch {
-      stopVoice();setBusy(false);
-      setNotice('Microphone access is unavailable. Check your browser permission or type your question.');
-    }
-  }
-  return <aside className={'fixed bottom-4 z-[9993] flex flex-col items-end gap-2 '+(tuningOpen?'right-4 sm:right-[372px]':'right-4')}>
-    {open && <section aria-label="AIMS Concierge" onKeyDown={e=>{if(e.key==='Escape')close();}} className="concierge-panel">
-      <header><strong>AIMS Concierge</strong><button aria-label="Close concierge" onClick={close}>×</button></header>
-      <div className="concierge-log" ref={log} role="log" aria-live="polite">
-        {turns.map((t,i)=><p key={i} className={t.role}>{t.text}</p>)}
-        {turns.length===1 && ['How does intake work?','How does the scribe help?'].map(q=><button key={q} onClick={()=>void send(q)}>{q}</button>)}
-        {busy && <small>Preparing a reply…</small>}
-      </div>
-      <div className="concierge-actions"><button onClick={()=>readAloud(turns[turns.length-1].text)}>Read reply</button><a href={'tel:'+contactPhone}>Call front desk</a><button onClick={()=>{close();onNavigateSection('platform','section-contact');}}>Contact Jasmel</button></div>
-      <form onSubmit={e=>{e.preventDefault();void send(input);}}>
-        <input ref={field} aria-label="Your website question" placeholder="Ask about AIMS…" maxLength={800} value={input} onChange={e=>setInput(e.target.value)}/>
-        {voiceSupported && <button type="button" disabled={busy} aria-pressed={listening} onClick={speak}>{listening?'Stop':'Speak'}</button>}
-        <button disabled={busy||listening||!input.trim()}>Send</button>
-      </form>{notice&&<small role="status">{notice}</small>}
-    </section>}
-    <button ref={launcher} type="button" aria-expanded={open} onClick={()=>open?close():setOpen(true)} className="concierge-launch"><span aria-hidden="true" />Ask AIMS Concierge</button>
-  </aside>;
+   },100);
+  }catch{end('Voice unavailable. Please use chat.')}
+ }
+ async function start(){
+  const token=++epoch.current;call.current=true;setVoice(true);setConfirm(false);setChat(true);setNotice('Waiting for microphone permission…');
+  try{
+   ctx.current=new AudioContext();await ctx.current.resume();
+   if(token!==epoch.current)return;
+   const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+   if(token!==epoch.current){mic.getTracks().forEach(t=>t.stop());return}
+   stream.current=mic;mic.getAudioTracks()[0].onended=()=>{if(token===epoch.current)end('Microphone disconnected.')};
+   speak('Hi, this is the AIMS virtual front desk. How can I help?',token)
+  }catch{if(token===epoch.current)end('Microphone unavailable. Check permission or use chat.')}
+ }
+ return <aside className={'fixed bottom-4 z-[9993] flex flex-col items-end gap-2 '+(tuningOpen?'right-4 sm:right-[372px]':'right-4')}>
+ {open&&<section className="concierge-panel" style={{maxHeight:"min(590px,calc(100dvh - 6rem))"}} aria-label="AIMS Concierge" onKeyDown={e=>{if(e.key==='Escape')close()}}>
+ <header><strong>AIMS Concierge</strong><button aria-label="Close concierge" onClick={close}>×</button></header>
+ <div className="concierge-log" ref={log} role="log" aria-live="polite">
+ {turns.map((t,i)=><p key={i} className={t.role}>{t.text}</p>)}
+ {(!chat||confirm)&&<><small>Business inquiries only. Please leave out patient information. AIMS privately saves messages and replies for follow-up. Voice mode also saves your audio and transcripts. Service providers process conversations.</small>
+ {confirm?<><strong>Only continue if everyone present agrees to recording.</strong><button onClick={start}>Agree and start recorded voice</button><button onClick={()=>setConfirm(false)}>Cancel</button></>:<button onClick={()=>setChat(true)}>Agree and start chat</button>}</>}
+ {chat&&!confirm&&!voice&&!busy&&turns.length===1&&['How does intake work?','How do I get a quote?'].map(q=><button key={q} onClick={()=>void send(q)}>{q}</button>)}
+ </div>
+ <small role="status">{notice}</small>
+ {voice?<button style={{background:'#982f32',color:'white',padding:12}} onClick={()=>end()}>End voice</button>:!confirm&&supported&&<button disabled={busy} onClick={()=>setConfirm(true)}>Start voice</button>}
+ {chat&&!confirm&&!voice&&<form onSubmit={e=>{e.preventDefault();void send(input)}}>
+ <input style={{minWidth:0}} aria-label="Your website question" placeholder="Ask about AIMS…" disabled={busy} maxLength={800} value={input} onChange={e=>setInput(e.target.value)}/>
+ <button disabled={busy||!input.trim()}>Send</button></form>}
+ <div className="concierge-actions"><a href={'tel:'+contactPhone} onClick={()=>end('Phone calls are separate.')}>Call Jasmel</a><button onClick={follow}>Request follow-up</button></div>
+ </section>}
+ <button type="button" aria-expanded={open} onClick={()=>open?close():setOpen(true)} className="concierge-launch"><span aria-hidden="true"/>Ask AIMS Concierge</button>
+ </aside>
 }
