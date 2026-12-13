@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { put, head, BlobNotFoundError } from '@vercel/blob';
-import nodemailer from 'nodemailer';
+import {user, mailer, reason} from '../lib/desk-mail.mjs';
 
 const allowedOrigins = new Set([
   'https://aiscribers.com',
@@ -89,17 +89,11 @@ export default async function handler(req, res) {
       if (!/already exists/i.test(error.message)) throw error;
     }
 
-    let ownerNotified = false;
+    let ownerNotified = false, issue = 'Mail not configured';
     let emailConfirmationSent = false;
     if (process.env.GMAIL_APP_PASSWORD) {
       try {
-        const user = process.env.GMAIL_USER || 'jasmelacosta@gmail.com';
-        const transport = nodemailer.createTransport({
-          service: 'gmail',
-          auth: { user, pass: process.env.GMAIL_APP_PASSWORD },
-          connectionTimeout: 8000,
-          socketTimeout: 10000,
-        });
+        const transport = mailer();
         await transport.sendMail({
           from: user,
           to: 'jasmelacosta@gmail.com',
@@ -110,23 +104,30 @@ export default async function handler(req, res) {
             .join('\n\n'),
         });
         ownerNotified = true;
+        issue = '';
         await transport
           .sendMail({
             from: user,
             to: entry.email,
             replyTo: 'jasmelacosta@gmail.com',
             subject: `We received your AIMS inquiry (${body.id.slice(0, 8)})`,
-            text: `Hi ${entry.name},\n\nThank you for contacting AIMS (${entry.practice}). We have received your inquiry (Reference: ${body.id}).\n\nYour request has been sent to Jasmel Acosta. If you requested a walkthrough, a time still needs to be agreed.\n\nSubmitted message:\n${entry.message}\n\nWarm regards,\nJasmel Acosta\nAIMS Clinical Platform — https://aiscribers.com\n(786) 643-2099 | jasmelacosta@gmail.com`,
+            text: `Hello,\n\nThank you for contacting AIMS. We have received your inquiry (Reference: ${body.id}).\n\nYour request has been sent to Jasmel Acosta. If you requested a walkthrough, a time still needs to be agreed.\n\nWarm regards,\nJasmel Acosta\nAIMS Clinical Platform — https://aiscribers.com\n(786) 643-2099 | jasmelacosta@gmail.com`,
           })
           .then(() => {
             emailConfirmationSent = true;
           })
           .catch(() => {});
-      } catch {
-        console.warn('Inquiry saved; email notification failed. Reference:', body.id);
+      } catch (err) {
+        issue = reason(err);
+        console.warn('Inquiry notification failed', issue, body.id);
       }
     }
 
+    try {
+      await put('delivery/'+body.id+'.json', JSON.stringify({ownerNotified,emailConfirmationSent,issue}), {
+        access:'private',contentType:'application/json',addRandomSuffix:false,allowOverwrite:false
+      });
+    } catch { console.warn('Delivery tracking unavailable',body.id); }
     return res.status(201).json({
       reference: body.id,
       received: true,

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>AIMS | Sales desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#132f3e;background:#f3f6f5}header{background:#112f3c;color:white;padding:20px 5%;display:flex;align-items:center;justify-content:space-between}header b{font-size:21px;letter-spacing:2px}main{width:min(1120px,92%);margin:36px auto}section,article,aside{border:1px solid #dce4e4;background:white;border-radius:18px;padding:24px;min-width:0}section{max-width:440px;margin:10vh auto}h1,h2,h3,p{margin:0 0 14px}h1{font-size:32px;letter-spacing:-1px}small,label{font-size:14px;color:#496171}label{display:block;margin-bottom:14px}input,button,textarea,select{padding:11px 13px;border:1px solid #b7c9cd;border-radius:9px;font:inherit;background:white;color:inherit;max-width:100%}input,textarea,select{width:100%;margin-top:4px}button{cursor:pointer;color:#154359;font-weight:600}button:hover,button[aria-current=true]{background:#e2f2ef;border-color:#14786c}button:disabled{opacity:.5}.primary{color:white;background:#09675e}.primary:hover{background:#104f49}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}.columns{display:grid;grid-template-columns:34% 1fr;gap:18px}aside{padding:16px}aside button{display:block;text-align:left;width:100%;margin:9px 0;overflow-wrap:anywhere}aside small{display:block;font-weight:400}article{overflow-wrap:anywhere}article p{white-space:pre-wrap}a{color:#08665e;font-weight:600}blockquote{margin:12px 0 20px;background:#f1f6f7;padding:16px;white-space:pre-wrap;border-radius:8px}#notice{color:#91480f;font-weight:600}#stats{color:#126658;font-weight:600}#messages{font-size:15px;padding-top:10px;max-height:340px;overflow:auto}#delivery{padding:8px 0}#queue{max-height:65vh;overflow:auto}hr{border:0;border-top:1px solid #dde5e6;margin:22px 0} [hidden]{display:none!important}@media(max-width:740px){.columns{grid-template-columns:1fr}#queue{max-height:225px}main{margin-top:18px}article{padding:16px}}
+</style></head>
+<body><header><b>AIMS</b><span>Private sales desk</span><button id="lock" hidden>Lock</button></header><main>
+<p role="status" id="notice"></p>
+<section id="access"><h1>Owner sign-in</h1><p>Enter your private key to review website inquiries.</p>
+<form id="login"><label>Owner key<input type="password" id="key" required autocomplete="off"></label><button class="primary">Open sales desk</button></form></section>
+<div id="desk" hidden><h1>Website inquiries</h1><p id="stats"></p>
+<div class="row"><button id="refresh">Refresh</button><button id="mail">Check Gmail connection</button><small>Locks after 15 minutes of inactivity</small></div>
+<div class="columns"><aside><input id="query" type="search" placeholder="Search name, practice, email" aria-label="Search inquiries">
+<select id="filter" aria-label="Filter inquiries"><option>All inquiries</option><option>Due today or overdue</option><option>Notification unconfirmed</option></select>
+<div id="queue"></div></aside><article><p id="empty">Choose an inquiry to review.</p>
+<div id="detail" hidden><small id="stamp"></small><h2 id="practice"></h2><p id="person"></p><div class="row" id="links"></div>
+<p id="delivery"></p><blockquote id="message"></blockquote><button id="history">View linked conversation</button><div id="messages"></div><hr>
+<form id="edit"><label>Stage<select id="stage"></select></label>
+<label>Next action<input id="next" maxlength="240" placeholder="Send a quote or arrange a walkthrough"></label><label>Follow-up date<input type="date" id="due"></label>
+<label>Private notes<textarea id="notes" maxlength="3000" rows="4"></textarea></label>
+<button class="primary">Save changes</button> <small id="saved" role="status"></small></form>
+</div></article></div></div></main><script src="/desk.js"></script></body></html>
