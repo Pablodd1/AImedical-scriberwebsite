@@ -4,6 +4,7 @@ import {user, mailer, reason} from '../lib/desk-mail.mjs';
 
 const allowedOrigins = new Set([
   'https://aiscribers.com',
+  'https://aimedicalscriber.com',
   'https://www.aiscribers.com',
   'https://aims-clinical-workspace.jasssss.chatgpt.site',
 ]);
